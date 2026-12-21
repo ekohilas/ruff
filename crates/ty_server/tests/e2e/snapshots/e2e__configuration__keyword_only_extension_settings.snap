@@ -1,0 +1,12 @@
+---
+source: crates/ty_server/tests/e2e/configuration.rs
+expression: condensed_document_diagnostic_snapshot(diagnostics)
+---
+0:4..0:5[WARNING]: Function `f` accepts positional arguments for parameter `a`
+
+help: Make the parameters keyword-only
+2:2..2:3[WARNING]: Call to `f` passes parameter `a` positionally
+
+help: Pass the arguments by keyword
+4:12..4:13[INFORMATION]: Revealed type: `def f(a) -> Unknown`
+0:6..0:7[HINT]: `a` is unused

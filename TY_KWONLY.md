@@ -31,6 +31,20 @@ The fork is meant to run alongside unmodified ty and Ruff installations:
     editor settings from the `tyKwonly` section, and registers `tyKwonly.*` commands, so its
     diagnostics, code actions, and settings don't mix with ty's.
 
+Apart from that, `ty-kwonly` is a complete ty: on its own it reports all of ty's diagnostics and
+offers all of its language services. It is restricted to `keyword-only-function` through ty's
+configuration, so that ty's code and tests stay unchanged:
+
+- The rule selection `rules = { all = "ignore", keyword-only-function = "warn" }` turns off every
+    other rule. Passed with `--config` on the command line, or as the editor's inline configuration,
+    it takes precedence over the project's configuration files.
+- In the editor, `showSyntaxErrors = false` hides syntax errors, and `disableLanguageServices = true`
+    turns off hover, completions, go-to-definition, and ty's other language services.
+
+The VS Code extension applies these settings itself. It also drops the few diagnostics that no
+setting controls, such as `reveal_type` output and hints for unused variables. On the command line,
+syntax errors, `reveal_type` output, and warnings about the configuration files are still reported.
+
 The fork still reads ty's configuration files (`ty.toml` and `[tool.ty]` in `pyproject.toml`) for
 the Python environment and the files to check. Use `# ty: ignore[keyword-only-function]` to
 suppress a diagnostic. ty itself reports that comment as an unknown rule unless
@@ -42,14 +56,22 @@ suppress a diagnostic. ty itself reports that comment as an unknown rule unless
 cargo install --path crates/ty --bin ty-kwonly
 ```
 
+Pass the rule selection with every command, so that only `keyword-only-function` is reported and
+fixed:
+
 ```bash
-ty-kwonly check                         # report diagnostics
-ty-kwonly check --fix                   # rewrite calls to pass arguments by keyword (safe)
-ty-kwonly check --fix --unsafe-fixes    # also make the definitions keyword-only
+ty-kwonly check --config 'rules = { all = "ignore", keyword-only-function = "warn" }'
 ```
 
-`--unsafe-fixes` changes definitions, which breaks callers that ty can't resolve, such as code
-outside the project or functions stored in containers. Review the result before committing it.
+Add `--fix` to apply the safe fixes, and `--fix --unsafe-fixes` to apply the unsafe ones too. Add
+`--error keyword-only-function` to report the rule as an error.
+
+The safe fixes rewrite calls to pass arguments by keyword, remove `/` markers when that can't change
+a call, and make a nested function keyword-only when ty sees every call to it. Running `--fix` again
+can find more safe fixes, for example for calls to a function whose `/` marker the previous run
+removed. The unsafe fixes make every other function keyword-only, which breaks callers that ty
+can't resolve, such as code outside the project or functions stored in containers. Review the
+result before committing it.
 
 ## Editor
 

@@ -12,13 +12,14 @@ f(a="a", b="b", c="c")
 ```
 
 The diagnostics come from `ty-kwonly`, a build of the [ty](https://github.com/astral-sh/ty) type
-checker that only runs the `keyword-only-function` rule. ty resolves each call to the function it
-invokes, so calls are found in other modules, through methods and constructors, and through
-imports.
+checker with the `keyword-only-function` rule. ty resolves each call to the function it invokes, so
+calls are found in other modules, through methods and constructors, and through imports.
 
 The extension runs next to the ty and Ruff extensions without interfering with them: it starts its
 own server process (`ty-kwonly server`), reads its own settings (`tyKwonly.*`), and labels its
-diagnostics `ty-kwonly`.
+diagnostics `ty-kwonly`. It also configures the server to report nothing but
+`keyword-only-function`: every other rule is turned off, even when the project's configuration
+enables it, and so are syntax errors and ty's language services such as hover and completions.
 
 ## Requirements
 
@@ -46,12 +47,16 @@ On a call, **Pass the arguments by keyword** rewrites the positional arguments.
 
 To fix the whole workspace at once, run one of these commands from the command palette:
 
-- **ty-kwonly: Pass arguments by keyword in all calls (safe fixes)** runs
-    `ty-kwonly check --fix`. This only rewrites calls, so the program keeps its behavior.
+- **ty-kwonly: Pass arguments by keyword in all calls (safe fixes)** runs `ty-kwonly check --fix`.
+    These fixes keep the program's behavior: they rewrite calls, remove `/` markers when that can't
+    change a call, and make nested functions keyword-only when ty sees every call to them.
 - **ty-kwonly: Make all functions keyword-only and update their calls (unsafe fixes)** runs
     `ty-kwonly check --fix --unsafe-fixes`. Callers that ty can't resolve, such as code outside the
     project or functions stored in containers, break when the definitions change, so review the
     result.
+
+Both commands pass `--config 'rules = { all = "ignore", keyword-only-function = "warn" }'`, so that
+they don't apply the fixes of ty's other rules.
 
 ## Settings
 

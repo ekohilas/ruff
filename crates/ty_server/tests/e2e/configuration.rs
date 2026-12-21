@@ -603,3 +603,52 @@ unresolved-reference="warn"
 
     Ok(())
 }
+
+/// The settings that the ty-kwonly VS Code extension sends restrict the server to
+/// `keyword-only-function` diagnostics: other rules stay off even when the project's
+/// configuration enables them, syntax errors are hidden, and language services return nothing.
+///
+/// No setting removes `reveal_type` output or the hint for an unused variable, so the snapshot
+/// still contains them. The extension drops them on the client side.
+///
+/// The settings must match `restrictSettings` in `editors/vscode-ty-kwonly/src/extension.ts`.
+#[test]
+fn keyword_only_extension_settings() -> Result<()> {
+    let workspace_root = SystemPath::new("src");
+    let main = SystemPath::new("src/main.py");
+    let content = "\
+def f(a): ...
+
+f(1)
+x: int = 'a'
+reveal_type(f)
+def broken(:
+";
+
+    let options: ClientOptions = serde_json::from_value(json!({
+        "configuration": {
+            "rules": { "all": "ignore", "keyword-only-function": "warn" }
+        },
+        "showSyntaxErrors": false,
+        "disableLanguageServices": true,
+    }))?;
+
+    let mut server = TestServerBuilder::new()?
+        .with_workspace(workspace_root, Some(options))?
+        .with_file(
+            SystemPath::new("ty.toml"),
+            "[rules]\ninvalid-assignment = \"error\"\n",
+        )?
+        .with_file(main, content)?
+        .build()
+        .wait_until_workspaces_are_initialized();
+
+    server.open_text_document(main, content, 1);
+    let diagnostics = server.document_diagnostic_request(main, None);
+    insta::assert_snapshot!(condensed_document_diagnostic_snapshot(diagnostics));
+
+    let hover = server.hover_request(main, lsp_types::Position::new(2, 0));
+    assert!(hover.is_none(), "expected no hover, got {hover:?}");
+
+    Ok(())
+}
