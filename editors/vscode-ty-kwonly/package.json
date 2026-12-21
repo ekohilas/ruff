@@ -119,7 +119,7 @@
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "package": "vsce package --no-dependencies --allow-missing-repository"
+    "package": "vsce package --allow-missing-repository --skip-license"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"
