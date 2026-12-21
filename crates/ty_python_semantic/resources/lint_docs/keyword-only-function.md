@@ -24,17 +24,28 @@ The rule ignores:
 
 ## Fixes
 
-The diagnostic on a function definition inserts a `*` separator before the first parameter that can
-be passed positionally, and removes existing `/` and `*` markers. This fix is unsafe: it breaks any
-caller that ty can't resolve and that still passes arguments positionally, such as callers outside
-the project or callbacks.
+The diagnostic on a call rewrites positional arguments as keyword arguments. This fix is safe: the
+call binds its arguments to the same parameters before and after. The exception is a call that
+passes a positional-only parameter, which is an error until the definition no longer marks the
+parameter as positional-only, so that fix is unsafe.
 
-The diagnostic on a call rewrites positional arguments as keyword arguments. This fix is safe for
-positional-or-keyword parameters, and unsafe for positional-only parameters, since the rewritten
-call requires the rewritten definition.
+The fix for a function definition depends on how much of its use ty can see.
 
-Neither fix is available when the function also accepts `*args`, or when the call unpacks arguments
-with `*`.
+When the function is defined inside another function, and every use of its name there is a call that
+the call fix can rewrite, ty sees every caller. The fix inserts a `*` separator before the first
+parameter that can be passed positionally, and removes existing `/` and `*` markers. It is safe, and
+so are the calls' fixes, because they are applied together.
+
+Otherwise, when the function has positional-only parameters and no `**kwargs`, the fix only removes
+the `/` marker. This is safe: every call stays valid, and the calls' fixes become safe. Running the
+fixes again offers the next fix.
+
+Otherwise, the fix inserts the `*` separator and removes existing markers. It is unsafe: it breaks
+callers that ty can't see and that still pass arguments positionally, such as callers outside the
+project or callbacks.
+
+No fix is available when the function also accepts `*args`, or when the call unpacks arguments with
+`*`.
 
 ## Examples
 

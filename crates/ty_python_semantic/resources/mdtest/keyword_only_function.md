@@ -136,65 +136,163 @@ f(a, b)  # error: [keyword-only-function]
 f(a=a, b=b)  # ok
 ```
 
-### Positional-only parameters and keyword-only markers
+### Keyword-only markers
 
-The fix removes the `/` marker and moves the `*` marker in front of the first positional parameter.
-Calls to positional-only parameters only work once the definition is fixed, so their fix is unsafe
-too.
+The fix moves an existing `*` marker in front of the first positional parameter.
 
 ```py
-def f(a, b, /, c, *, d): ...  # snapshot: keyword-only-function
+def f(a, *, b): ...  # snapshot: keyword-only-function
+```
 
-f(1, 2, 3, d=4)  # snapshot: keyword-only-function
+```snapshot
+warning[keyword-only-function]: Function `f` accepts positional arguments for parameter `a`
+ --> src/mdtest_snippet.py:1:5
+  |
+1 | def f(a, *, b): ...  # snapshot: keyword-only-function
+  |     ^
+help: Make the parameters keyword-only
+  |
+  - def f(a, *, b): ...  # snapshot: keyword-only-function
+1 + def f(*, a, b): ...  # snapshot: keyword-only-function
+  |
+note: This is an unsafe fix and may change runtime behavior
+```
+
+### Positional-only parameters
+
+Removing the `/` marker can't break a call: every call that was valid stays valid, and binds its
+arguments to the same parameters. So the fix for a definition with positional-only parameters first
+removes the marker, and that fix is safe. Running the fixes again then offers the unsafe fix that
+makes the parameters keyword-only.
+
+Until the marker is removed, passing a positional-only parameter by keyword is an error, so the
+call's fix is unsafe.
+
+```py
+def f(a, b, /, c): ...  # snapshot: keyword-only-function
+
+f(1, 2, 3)  # snapshot: keyword-only-function
 ```
 
 ```snapshot
 warning[keyword-only-function]: Function `f` accepts positional arguments for parameters `a`, `b`, and `c`
  --> src/mdtest_snippet.py:1:5
   |
-1 | def f(a, b, /, c, *, d): ...  # snapshot: keyword-only-function
+1 | def f(a, b, /, c): ...  # snapshot: keyword-only-function
   |     ^
-help: Make the parameters keyword-only
+help: Allow the positional-only parameters to be passed by keyword
   |
-  - def f(a, b, /, c, *, d): ...  # snapshot: keyword-only-function
-1 + def f(*, a, b, c, d): ...  # snapshot: keyword-only-function
+  - def f(a, b, /, c): ...  # snapshot: keyword-only-function
+1 + def f(a, b, c): ...  # snapshot: keyword-only-function
 2 |
   |
-note: This is an unsafe fix and may change runtime behavior
 
 warning[keyword-only-function]: Call to `f` passes parameters `a`, `b`, and `c` positionally
  --> src/mdtest_snippet.py:3:3
   |
-1 | def f(a, b, /, c, *, d): ...  # snapshot: keyword-only-function
+1 | def f(a, b, /, c): ...  # snapshot: keyword-only-function
   |     - `f` defined here
 2 |
-3 | f(1, 2, 3, d=4)  # snapshot: keyword-only-function
+3 | f(1, 2, 3)  # snapshot: keyword-only-function
   |   ^^^^^^^
 help: Pass the arguments by keyword
   |
 2 |
-  - f(1, 2, 3, d=4)  # snapshot: keyword-only-function
-3 + f(a=1, b=2, c=3, d=4)  # snapshot: keyword-only-function
-4 | def g(a, /): ...  # snapshot: keyword-only-function
+  - f(1, 2, 3)  # snapshot: keyword-only-function
+3 + f(a=1, b=2, c=3)  # snapshot: keyword-only-function
+4 | def g(a, /, **kwargs): ...  # snapshot: keyword-only-function
   |
 note: This is an unsafe fix and may change runtime behavior
 ```
 
+If the function also accepts `**kwargs`, removing the marker changes where `a=` goes: in
+`g(1, a=2)`, `a=2` ends up in `kwargs` before the change, and raises a `TypeError` after it. So the
+fix makes the parameters keyword-only in one unsafe step.
+
 ```py
-def g(a, /): ...  # snapshot: keyword-only-function
+def g(a, /, **kwargs): ...  # snapshot: keyword-only-function
 ```
 
 ```snapshot
 warning[keyword-only-function]: Function `g` accepts positional arguments for parameter `a`
  --> src/mdtest_snippet.py:4:5
   |
-4 | def g(a, /): ...  # snapshot: keyword-only-function
+4 | def g(a, /, **kwargs): ...  # snapshot: keyword-only-function
   |     ^
 help: Make the parameters keyword-only
   |
-3 | f(1, 2, 3, d=4)  # snapshot: keyword-only-function
-  - def g(a, /): ...  # snapshot: keyword-only-function
-4 + def g(*, a): ...  # snapshot: keyword-only-function
+3 | f(1, 2, 3)  # snapshot: keyword-only-function
+  - def g(a, /, **kwargs): ...  # snapshot: keyword-only-function
+4 + def g(*, a, **kwargs): ...  # snapshot: keyword-only-function
+  |
+note: This is an unsafe fix and may change runtime behavior
+```
+
+### Nested functions
+
+A function defined inside another function can only be used in the enclosing function. If every use
+is a call that can pass its arguments by keyword, ty sees and fixes every caller, so making the
+parameters keyword-only is safe. The calls' fixes are safe too, even for positional-only parameters,
+because they are applied together with the definition's fix.
+
+```py
+def outer():
+    def inner(a, /, b): ...  # snapshot: keyword-only-function
+    inner(1, 2)  # snapshot: keyword-only-function
+```
+
+```snapshot
+warning[keyword-only-function]: Function `inner` accepts positional arguments for parameters `a` and `b`
+ --> src/mdtest_snippet.py:2:9
+  |
+2 |     def inner(a, /, b): ...  # snapshot: keyword-only-function
+  |         ^^^^^
+help: Make the parameters keyword-only
+  |
+1 | def outer():
+  -     def inner(a, /, b): ...  # snapshot: keyword-only-function
+2 +     def inner(*, a, b): ...  # snapshot: keyword-only-function
+3 |     inner(1, 2)  # snapshot: keyword-only-function
+  |
+
+warning[keyword-only-function]: Call to `inner` passes parameters `a` and `b` positionally
+ --> src/mdtest_snippet.py:3:11
+  |
+2 |     def inner(a, /, b): ...  # snapshot: keyword-only-function
+  |         ----- `inner` defined here
+3 |     inner(1, 2)  # snapshot: keyword-only-function
+  |           ^^^^
+help: Pass the arguments by keyword
+  |
+2 |     def inner(a, /, b): ...  # snapshot: keyword-only-function
+  -     inner(1, 2)  # snapshot: keyword-only-function
+3 +     inner(a=1, b=2)  # snapshot: keyword-only-function
+4 | def make():
+  |
+```
+
+Once the function escapes, for example by being returned or stored, ty can't see its callers, and
+the definition's fix is unsafe again.
+
+```py
+def make():
+    def inner(a): ...  # snapshot: keyword-only-function
+    inner(1)  # error: [keyword-only-function]
+    return inner
+```
+
+```snapshot
+warning[keyword-only-function]: Function `inner` accepts positional arguments for parameter `a`
+ --> src/mdtest_snippet.py:5:9
+  |
+5 |     def inner(a): ...  # snapshot: keyword-only-function
+  |         ^^^^^
+help: Make the parameters keyword-only
+  |
+4 | def make():
+  -     def inner(a): ...  # snapshot: keyword-only-function
+5 +     def inner(*, a): ...  # snapshot: keyword-only-function
+6 |     inner(1)  # error: [keyword-only-function]
   |
 note: This is an unsafe fix and may change runtime behavior
 ```

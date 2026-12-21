@@ -46,7 +46,7 @@ use ruff_python_ast::{self as ast, AnyNodeRef, Expr};
 use ruff_python_trivia::{SimpleTokenKind, SimpleTokenizer};
 use ruff_text_size::{Ranged, TextRange, TextSize};
 use ty_python_core::definition::{Definition, DefinitionKind};
-use ty_python_core::scope::NodeWithScopeRef;
+use ty_python_core::scope::{NodeWithScopeKind, NodeWithScopeRef};
 use ty_python_core::{ProgramFile, place_table, semantic_index};
 
 use crate::lint::{Level, LintId, LintStatus};
@@ -409,7 +409,19 @@ fn definition_diagnostic(
 
     match candidate.definition_fix {
         DefinitionFix::Available => {
-            if let Some(fix) = definition_fix(source, function, candidate) {
+            if definition_fix_is_safe(reporter.db, definition) {
+                if let Some(fix) = definition_fix(source, function, candidate).and_then(safe_fix) {
+                    diagnostic.help("Make the parameters keyword-only");
+                    diagnostic.set_fix(fix);
+                }
+            } else if let Some(edit) = positional_only_marker_removal(source, function, candidate) {
+                // Removing `/` first keeps every call working and makes the calls' fixes safe.
+                // The next run then offers the fix that makes the parameters keyword-only.
+                diagnostic.help("Allow the positional-only parameters to be passed by keyword");
+                diagnostic.set_fix(Fix::safe_edit(edit));
+            } else if let Some(fix) =
+                definition_fix(source, function, candidate).and_then(unsafe_fix)
+            {
                 diagnostic.help("Make the parameters keyword-only");
                 diagnostic.set_fix(fix);
             }
@@ -425,7 +437,7 @@ fn definition_diagnostic(
     diagnostic
 }
 
-/// Returns the fix that makes the candidate parameters of `function` keyword-only.
+/// Returns the edits that make the candidate parameters of `function` keyword-only.
 ///
 /// ```python
 /// def f(a, b, /, c, *, d): ...  # before
@@ -435,7 +447,7 @@ fn definition_fix(
     source: &str,
     function: &ast::StmtFunctionDef,
     candidate: &KeywordOnlyCandidate,
-) -> Option<Fix> {
+) -> Option<Vec<Edit>> {
     let receiver_count = usize::from(candidate.has_receiver);
     let parameters = &function.parameters;
     let positional = positional_parameters(function, 0);
@@ -466,9 +478,35 @@ fn definition_fix(
         edits.push(Edit::deletion(anchor, star_end));
     }
 
-    let mut edits = edits.into_iter();
-    let first_edit = edits.next()?;
-    Some(Fix::unsafe_edits(first_edit, edits))
+    Some(edits)
+}
+
+/// Returns the edit that removes the `/` marker from the parameters of `function`, if the
+/// candidate has positional-only parameters and removing the marker can't change what a call
+/// does.
+///
+/// ```python
+/// def f(a, b, /, c): ...  # before
+/// def f(a, b, c): ...     # after
+/// ```
+///
+/// Every call that was valid before is still valid and binds its arguments to the same
+/// parameters. The only exception is a function that also accepts `**kwargs`, where
+/// `f(1, 2, 3, a=4)` passes `a=4` in `kwargs` before the edit and raises a `TypeError` after it.
+fn positional_only_marker_removal(
+    source: &str,
+    function: &ast::StmtFunctionDef,
+    candidate: &KeywordOnlyCandidate,
+) -> Option<Edit> {
+    let parameters = &function.parameters;
+    if parameters.kwarg.is_some()
+        || parameters.posonlyargs.len() <= usize::from(candidate.has_receiver)
+    {
+        return None;
+    }
+    let last_posonly = parameters.posonlyargs.last()?;
+    let slash_end = marker_end(source, last_posonly.end(), SimpleTokenKind::Slash)?;
+    Some(Edit::deletion(last_posonly.end(), slash_end))
 }
 
 /// Returns the end of the `, <marker>` tokens that follow `offset` in a parameter list.
@@ -499,8 +537,17 @@ struct CallAnalysis<'db> {
     /// The candidate's parameters that the call fills positionally, in order.
     parameters: Vec<Name>,
 
-    /// The fix that passes the arguments by keyword, or why there is none.
-    fix: Result<Fix, &'static str>,
+    /// The edits that pass the arguments by keyword, or why there are none.
+    fix: Result<CallFix, &'static str>,
+}
+
+/// The edits that rewrite a call's positional arguments as keyword arguments.
+struct CallFix {
+    edits: Vec<Edit>,
+
+    /// Whether one of the rewritten arguments fills a positional-only parameter. Such a call
+    /// only works once the definition is rewritten too.
+    binds_positional_only: bool,
 }
 
 /// Analyzes a call, returning `None` unless it passes positional arguments to a candidate
@@ -597,14 +644,16 @@ fn analyze_call<'db>(
              because a positional argument would follow a keyword argument")
     } else {
         let source = source_text(db, model.file());
-        let mut edits = conversions
+        let edits: Vec<_> = conversions
             .iter()
-            .map(|conversion| keyword_argument_edit(db, source.as_str(), module, call, conversion));
-        let first_edit = edits.next()?;
-        Ok(if needs_definition_fix {
-            Fix::unsafe_edits(first_edit, edits)
-        } else {
-            Fix::safe_edits(first_edit, edits)
+            .map(|conversion| keyword_argument_edit(db, source.as_str(), module, call, conversion))
+            .collect();
+        if edits.is_empty() {
+            return None;
+        }
+        Ok(CallFix {
+            edits,
+            binds_positional_only: needs_definition_fix,
         })
     };
 
@@ -642,9 +691,24 @@ fn call_diagnostic(
     );
 
     match analysis.fix {
-        Ok(fix) => {
-            diagnostic.help("Pass the arguments by keyword");
-            diagnostic.set_fix(fix);
+        Ok(CallFix {
+            edits,
+            binds_positional_only,
+        }) => {
+            let mut edits = edits.into_iter();
+            if let Some(first_edit) = edits.next() {
+                // A keyword argument for a positional-only parameter is an error until the
+                // definition is rewritten. That only happens in the same run if the
+                // definition's fix is safe too.
+                let fix = if binds_positional_only && !definition_fix_is_safe(db, analysis.function)
+                {
+                    Fix::unsafe_edits(first_edit, edits)
+                } else {
+                    Fix::safe_edits(first_edit, edits)
+                };
+                diagnostic.help("Pass the arguments by keyword");
+                diagnostic.set_fix(fix);
+            }
         }
         Err(reason) => diagnostic.info(reason),
     }
@@ -676,11 +740,8 @@ pub fn keyword_only_definition_fix<'db>(
         return None;
     }
     let source = source_text(db, file.file(db));
-    let fix = definition_fix(source.as_str(), function, candidate)?;
-    Some(KeywordOnlyDefinitionFix {
-        definition,
-        edits: fix.edits().to_vec(),
-    })
+    let edits = definition_fix(source.as_str(), function, candidate)?;
+    Some(KeywordOnlyDefinitionFix { definition, edits })
 }
 
 /// Returns the edits that rewrite the positional arguments of `call`, in `file`, as keyword
@@ -700,7 +761,7 @@ pub fn keyword_only_call_edits(
     if analysis.function != function {
         return None;
     }
-    Some(analysis.fix.ok()?.edits().to_vec())
+    Some(analysis.fix.ok()?.edits)
 }
 
 /// Returns the edit that turns a positional argument into a keyword argument.
@@ -730,6 +791,158 @@ fn keyword_argument_edit(
             argument.range(),
         ),
         None => Edit::insertion(format!("{parameter}="), argument.start()),
+    }
+}
+
+fn safe_fix(edits: Vec<Edit>) -> Option<Fix> {
+    let mut edits = edits.into_iter();
+    Some(Fix::safe_edits(edits.next()?, edits))
+}
+
+fn unsafe_fix(edits: Vec<Edit>) -> Option<Fix> {
+    let mut edits = edits.into_iter();
+    Some(Fix::unsafe_edits(edits.next()?, edits))
+}
+
+/// Returns `true` if making the candidate's parameters keyword-only can't break any caller,
+/// because ty can see, and fix, every use of the function.
+///
+/// That is the case for an undecorated function defined inside another function, whose name is
+/// only ever used as the callee of calls that the call fix can rewrite:
+///
+/// ```python
+/// def outer():
+///     def inner(a, b): ...
+///
+///     inner(1, b=2)  # Rewritten to `inner(a=1, b=2)` in the same run.
+/// ```
+///
+/// Any other use of the name, such as `return inner` or `callbacks.append(inner)`, lets the
+/// function escape to callers that ty can't see. Functions at module level and methods can be
+/// imported or overridden elsewhere, so their definitions are never safe to rewrite.
+#[salsa::tracked(returns(copy))]
+fn definition_fix_is_safe<'db>(db: &'db dyn Db, definition: Definition<'db>) -> bool {
+    let Some(candidate) = keyword_only_candidate(db, definition) else {
+        return false;
+    };
+    if candidate.definition_fix != DefinitionFix::Available {
+        return false;
+    }
+    let DefinitionKind::Function(function_kind) = definition.kind(db) else {
+        return false;
+    };
+    let NodeWithScopeKind::Function(enclosing) = definition.scope(db).node(db) else {
+        return false;
+    };
+
+    let module = parsed_module(db, definition.python_file(db)).load(db);
+    let function = function_kind.node(&module);
+    if !function.decorator_list.is_empty() {
+        return false;
+    }
+
+    let mut uses = NameUses {
+        name: &function.name.id,
+        function,
+        calls: Vec::new(),
+        escapes: false,
+    };
+    uses.visit_body(&enclosing.node(&module).body);
+    if uses.escapes {
+        return false;
+    }
+
+    let model = SemanticModel::new(db, definition.program_file(db));
+    uses.calls
+        .iter()
+        .all(|call| match analyze_call(&model, &module, call) {
+            Some(analysis) => analysis.function == definition && analysis.fix.is_ok(),
+            // The call passes no positional argument to the function.
+            None => call.arguments.args.is_empty(),
+        })
+}
+
+/// Finds the uses of a nested function's name in the body of its enclosing function.
+///
+/// The search ignores scopes: a nested scope that rebinds the name still counts its uses. That
+/// only makes the analysis more conservative.
+struct NameUses<'a, 'ast> {
+    name: &'a Name,
+    function: &'ast ast::StmtFunctionDef,
+    /// The calls whose callee is the name.
+    calls: Vec<&'ast ast::ExprCall>,
+    /// Whether the name is used in any other way, rebound, or reachable through `locals()` and
+    /// similar functions.
+    escapes: bool,
+}
+
+impl<'ast> SourceOrderVisitor<'ast> for NameUses<'_, 'ast> {
+    fn visit_stmt(&mut self, stmt: &'ast ast::Stmt) {
+        match stmt {
+            ast::Stmt::FunctionDef(function) if std::ptr::eq(function, self.function) => {}
+            ast::Stmt::FunctionDef(ast::StmtFunctionDef { name, .. })
+            | ast::Stmt::ClassDef(ast::StmtClassDef { name, .. }) => {
+                self.escapes |= name.id == *self.name;
+            }
+            ast::Stmt::Global(ast::StmtGlobal { names, .. })
+            | ast::Stmt::Nonlocal(ast::StmtNonlocal { names, .. }) => {
+                self.escapes |= names.iter().any(|name| name.id == *self.name);
+            }
+            ast::Stmt::Import(ast::StmtImport { names, .. })
+            | ast::Stmt::ImportFrom(ast::StmtImportFrom { names, .. }) => {
+                self.escapes |= names.iter().any(|alias| {
+                    alias.asname.as_ref().unwrap_or(&alias.name).id == *self.name
+                        || alias.name.id == *self.name
+                });
+            }
+            _ => {}
+        }
+        source_order::walk_stmt(self, stmt);
+    }
+
+    fn visit_expr(&mut self, expr: &'ast Expr) {
+        match expr {
+            Expr::Call(call) => {
+                if let Expr::Name(callee) = call.func.as_ref() {
+                    if callee.id == *self.name {
+                        self.calls.push(call);
+                        self.visit_arguments(&call.arguments);
+                        return;
+                    }
+                    // These functions expose local variables by name.
+                    self.escapes |= matches!(
+                        callee.id.as_str(),
+                        "locals" | "vars" | "globals" | "eval" | "exec"
+                    );
+                }
+            }
+            Expr::Name(name) => self.escapes |= name.id == *self.name,
+            _ => {}
+        }
+        source_order::walk_expr(self, expr);
+    }
+
+    fn visit_pattern(&mut self, pattern: &'ast ast::Pattern) {
+        self.escapes |= match pattern {
+            ast::Pattern::MatchAs(ast::PatternMatchAs { name, .. })
+            | ast::Pattern::MatchStar(ast::PatternMatchStar { name, .. }) => {
+                name.as_ref().is_some_and(|name| name.id == *self.name)
+            }
+            ast::Pattern::MatchMapping(mapping) => mapping.items.iter().any(
+                |item| matches!(item, ast::MappingPatternItem::Rest(rest) if rest.id == *self.name),
+            ),
+            _ => false,
+        };
+        source_order::walk_pattern(self, pattern);
+    }
+
+    fn visit_except_handler(&mut self, handler: &'ast ast::ExceptHandler) {
+        let ast::ExceptHandler::ExceptHandler(handler_inner) = handler;
+        self.escapes |= handler_inner
+            .name
+            .as_ref()
+            .is_some_and(|name| name.id == *self.name);
+        source_order::walk_except_handler(self, handler);
     }
 }
 
