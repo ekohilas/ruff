@@ -4780,8 +4780,7 @@ Making the parameters keyword-only (with a `*` separator) enforces this for ever
 
 The rule ignores:
 
-- functions defined outside the project, such as standard library and third-party functions, because
-    their definitions can't be changed, and calls to them;
+- functions defined outside the project, and calls to them, because their definitions can't change;
 - lambdas;
 - the receiver of a method (`self` or `cls`);
 - functions without parameters, or whose parameters are all keyword-only already;
