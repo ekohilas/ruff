@@ -101,12 +101,23 @@ impl BackgroundDocumentRequestHandler for CodeActionRequestHandler {
                 && let Some(range) = diagnostic.range.to_text_range(db, file, uri, encoding)
             {
                 for action in code_actions(db, program_file, range, &diagnostic_id) {
+                    let mut changes = to_lsp_edits(db, file, encoding, action.edits);
+                    // Code actions such as the `keyword-only-function` fix also edit the
+                    // callers in other files.
+                    for (other_file, edits) in action.edits_in_other_files {
+                        let other_changes = to_lsp_edits(db, other_file, encoding, edits);
+                        // Each file has its own URI, so the maps don't share keys.
+                        changes = changes.zip(other_changes).map(|(mut changes, other)| {
+                            changes.extend(other);
+                            changes
+                        });
+                    }
                     actions.push(CodeActionResponse::CodeAction(lsp_types::CodeAction {
                         title: action.title,
                         kind: Some(CodeActionKind::QuickFix),
                         diagnostics: Some(vec![diagnostic.clone()]),
                         edit: Some(lsp_types::WorkspaceEdit {
-                            changes: to_lsp_edits(db, file, encoding, action.edits),
+                            changes,
                             document_changes: None,
                             change_annotations: None,
                         }),

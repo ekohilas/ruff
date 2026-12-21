@@ -438,3 +438,96 @@ ab: "foobar"
 
     Ok(())
 }
+
+/// The `keyword-only-function` code action on a definition also rewrites the calls in other
+/// files.
+#[test]
+fn code_action_keyword_only_function_updates_calls() -> Result<()> {
+    let workspace_root = SystemPath::new("src");
+    let lib = SystemPath::new("src/lib.py");
+    let lib_content = "\
+def f(a, b): ...
+
+f(1, 2)
+";
+    let main = SystemPath::new("src/main.py");
+    let main_content = "\
+from lib import f
+import lib
+
+f(1, b=2)
+lib.f(1, 2)
+";
+
+    let ty_toml = SystemPath::new("ty.toml");
+    let ty_toml_content = "\
+[rules]
+keyword-only-function = \"warn\"
+";
+
+    let mut server = TestServerBuilder::new()?
+        .with_workspace(workspace_root, None)?
+        .with_file(ty_toml, ty_toml_content)?
+        .with_file(lib, lib_content)?
+        .with_file(main, main_content)?
+        .build()
+        .wait_until_workspaces_are_initialized();
+
+    server.open_text_document(lib, lib_content, 1);
+
+    let diagnostics = server.document_diagnostic_request(lib, None);
+    let range = Range::new(Position::new(0, 4), Position::new(0, 5));
+    let code_action_params = code_actions_at(&server, diagnostics, lib, range);
+    let code_action_id = server.send_request::<CodeActionRequest>(code_action_params);
+    let code_actions = server.await_response::<CodeActionRequest>(&code_action_id);
+
+    insta::assert_json_snapshot!(code_actions);
+
+    Ok(())
+}
+
+/// The `keyword-only-function` code action on `__init__` rewrites calls to the class, and the
+/// action on a method rewrites calls through instances.
+#[test]
+fn code_action_keyword_only_function_updates_method_calls() -> Result<()> {
+    let workspace_root = SystemPath::new("src");
+    let lib = SystemPath::new("src/lib.py");
+    let lib_content = "\
+class C:
+    def __init__(self, a): ...
+
+    def method(self, b): ...
+";
+    let main = SystemPath::new("src/main.py");
+    let main_content = "\
+from lib import C
+
+c = C(1)
+c.method(2)
+";
+
+    let ty_toml = SystemPath::new("ty.toml");
+    let ty_toml_content = "\
+[rules]
+keyword-only-function = \"warn\"
+";
+
+    let mut server = TestServerBuilder::new()?
+        .with_workspace(workspace_root, None)?
+        .with_file(ty_toml, ty_toml_content)?
+        .with_file(lib, lib_content)?
+        .with_file(main, main_content)?
+        .build()
+        .wait_until_workspaces_are_initialized();
+
+    server.open_text_document(lib, lib_content, 1);
+
+    let diagnostics = server.document_diagnostic_request(lib, None);
+    let code_action_params = code_actions_at(&server, diagnostics, lib, full_range(lib_content));
+    let code_action_id = server.send_request::<CodeActionRequest>(code_action_params);
+    let code_actions = server.await_response::<CodeActionRequest>(&code_action_id);
+
+    insta::assert_json_snapshot!(code_actions);
+
+    Ok(())
+}

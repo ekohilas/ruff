@@ -74,6 +74,10 @@ pub(crate) struct CheckCommand {
     #[arg(long)]
     pub(crate) fix: bool,
 
+    /// Also apply unsafe fixes, which may change the program's behavior. Requires `--fix`.
+    #[arg(long, requires("fix"))]
+    pub(crate) unsafe_fixes: bool,
+
     /// Adds `ty: ignore` comments to suppress all rule diagnostics.
     #[arg(long, conflicts_with("fix"))]
     pub(crate) add_ignore: bool,

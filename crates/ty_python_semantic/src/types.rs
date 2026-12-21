@@ -50,6 +50,10 @@ use self::infer::{
     infer_function_default_types, infer_legacy_type_alias, legacy_type_alias_parameters,
 };
 pub(crate) use self::iteration::extract_fixed_length_iterable_element_types;
+pub use self::keyword_only::{
+    KEYWORD_ONLY_FUNCTION, KeywordOnlyDefinitionFix, keyword_only_call_edits,
+    keyword_only_definition_fix,
+};
 pub use self::known_instance::KnownInstanceType;
 pub(crate) use self::match_pattern::{
     ClassPatternPositionalSource, class_pattern_coverage_target, class_pattern_positional_sources,
@@ -164,6 +168,7 @@ pub mod ide_support;
 mod infer;
 mod instance;
 mod iteration;
+mod keyword_only;
 mod known_instance;
 pub mod list_members;
 mod literal;
@@ -266,6 +271,8 @@ pub fn check_types(db: &dyn Db, file: ProgramFile<'_>) -> Vec<Diagnostic> {
             .iter()
             .map(|error| Diagnostic::invalid_syntax(source_file, error, error)),
     );
+
+    keyword_only::check_keyword_only_functions(db, file, &mut diagnostics);
 
     check_suppressions(db, file.python_file(db), diagnostics)
 }

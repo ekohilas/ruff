@@ -149,7 +149,12 @@ fn run_check(args: CheckCommand) -> anyhow::Result<ExitStatus> {
         .collect();
 
     let mode = if args.fix {
-        MainLoopMode::Fix(FixMode::ApplyFixes)
+        let applicability = if args.unsafe_fixes {
+            Applicability::Unsafe
+        } else {
+            Applicability::Safe
+        };
+        MainLoopMode::Fix(FixMode::ApplyFixes(applicability))
     } else if args.add_ignore {
         MainLoopMode::Fix(FixMode::AddIgnore)
     } else if args.update_baseline {
@@ -528,10 +533,10 @@ impl MainLoop {
                                         &self.cancellation_token,
                                         fix_progress,
                                     ),
-                                    FixMode::ApplyFixes => fix_all_diagnostics(
+                                    FixMode::ApplyFixes(applicability) => fix_all_diagnostics(
                                         db,
                                         result,
-                                        Applicability::Safe,
+                                        applicability,
                                         &self.cancellation_token,
                                         fix_progress,
                                     ),
@@ -772,7 +777,7 @@ impl MainLoop {
         }
 
         let diagnostics_count = diagnostics.len();
-        let show_fixes = matches!(self.mode, MainLoopMode::Fix(FixMode::ApplyFixes));
+        let show_fixes = matches!(self.mode, MainLoopMode::Fix(FixMode::ApplyFixes(_)));
 
         if diagnostics.is_empty() && (!show_fixes || fixed == 0) {
             writeln!(
@@ -848,7 +853,8 @@ struct Recheck {
 #[derive(Copy, Clone, Debug)]
 enum FixMode {
     AddIgnore,
-    ApplyFixes,
+    /// Apply the fixes that have at least the given applicability.
+    ApplyFixes(Applicability),
 }
 
 fn retain_visible_diagnostics(diagnostics: &mut Vec<Diagnostic>) {
@@ -919,7 +925,7 @@ impl ProgressBar {
     fn for_fixes(multi_progress: indicatif::MultiProgress, mode: FixMode) -> Option<Self> {
         let message = match mode {
             FixMode::AddIgnore => "Adding ignores",
-            FixMode::ApplyFixes => "Fixing",
+            FixMode::ApplyFixes(_) => "Fixing",
         };
 
         Self::new(multi_progress, message)

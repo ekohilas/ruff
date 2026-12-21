@@ -51,9 +51,10 @@ pub use types::ide_support::{
 };
 pub use types::{
     DisplaySettings, FixedLengthTuple, FixtureBinding, FixtureExposure, FixtureNameSource,
-    ProgramEnvironment, PytestTest, Specialization, Tuple, TupleSpec, TypeQualifiers,
-    VariableLengthTuple, VariableSegment, fixture_bindings_for_parameter,
-    fixture_exposures_for_definition, pytest_global_plugin_files, pytest_registered_plugin_files,
+    KEYWORD_ONLY_FUNCTION, KeywordOnlyDefinitionFix, ProgramEnvironment, PytestTest,
+    Specialization, Tuple, TupleSpec, TypeQualifiers, VariableLengthTuple, VariableSegment,
+    fixture_bindings_for_parameter, fixture_exposures_for_definition, keyword_only_call_edits,
+    keyword_only_definition_fix, pytest_global_plugin_files, pytest_registered_plugin_files,
     pytest_tests_in_file,
 };
 
@@ -104,6 +105,7 @@ pub fn register_lints(registry: &mut LintRegistryBuilder) {
     );
     registry.register_lint(&RENAMED_RULE_IN_IGNORE_COMMENT);
     registry.register_lint(&INVALID_IGNORE_COMMENT);
+    registry.register_lint(&types::KEYWORD_ONLY_FUNCTION);
     registry.register_lint(&BLANKET_IGNORE_COMMENT);
 }
 

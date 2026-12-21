@@ -22,6 +22,7 @@ mod hover;
 #[cfg(test)]
 mod importer;
 mod inlay_hints;
+mod keyword_only;
 mod markup;
 #[cfg(test)]
 mod pytest_test_discovery;

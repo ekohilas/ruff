@@ -714,6 +714,8 @@ impl Workspace {
                     diagnostic.inner.id().as_str(),
                 )
                 .into_iter()
+                // A playground code action can only edit the current file.
+                .filter(|action| action.edits_in_other_files.is_empty())
                 .map(|action| CodeAction {
                     title: action.title,
                     preferred: action.preferred,

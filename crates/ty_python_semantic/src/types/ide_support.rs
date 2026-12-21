@@ -1145,7 +1145,10 @@ fn displayed_parameters_for_signature<'db>(
     }
 }
 
-fn call_signature_type<'db>(model: &SemanticModel<'db>, call: &ast::ExprCall) -> Option<Type<'db>> {
+pub(crate) fn call_signature_type<'db>(
+    model: &SemanticModel<'db>,
+    call: &ast::ExprCall,
+) -> Option<Type<'db>> {
     let db = model.db();
     let env = &model.program_environment();
     let callables = call
@@ -1273,7 +1276,7 @@ pub enum CallArgumentForm {
 /// Fully binds and type-checks a call expression against the given callee type.
 ///
 /// Preserve the bindings even for invalid calls so IDE features can use the best available match.
-fn full_type_bindings_for_call<'db>(
+pub(crate) fn full_type_bindings_for_call<'db>(
     model: &SemanticModel<'db>,
     func_type: Type<'db>,
     call_expr: &ast::ExprCall,
@@ -1600,7 +1603,9 @@ fn select_signature<'db, T>(
 
 /// Select the binding before formatting any signatures. If type checking ruled
 /// out every overload, fall back to arity matching across all overloads.
-fn active_call_binding<'a, 'db>(bindings: &'a Bindings<'db>) -> Option<&'a Binding<'db>> {
+pub(crate) fn active_call_binding<'a, 'db>(
+    bindings: &'a Bindings<'db>,
+) -> Option<&'a Binding<'db>> {
     let matching = bindings
         .iter_flat()
         .flat_map(|binding| binding.matching_overloads().map(|(_, overload)| overload));

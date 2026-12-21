@@ -1,5 +1,7 @@
 use crate::completion;
+use crate::keyword_only::keyword_only_fix_with_calls;
 
+use ruff_db::files::File;
 use ruff_db::parsed::parsed_module;
 
 use ruff_diagnostics::Edit;
@@ -8,14 +10,17 @@ use ruff_text_size::TextRange;
 use ty_project::Db;
 use ty_python_core::ProgramFile;
 use ty_python_semantic::lint::LintId;
-use ty_python_semantic::suppress_single;
 use ty_python_semantic::types::UNRESOLVED_REFERENCE;
+use ty_python_semantic::{KEYWORD_ONLY_FUNCTION, suppress_single};
 
 /// A `QuickFix` Code Action
 #[derive(Debug, Clone)]
 pub struct QuickFix {
     pub title: String,
+    /// The edits to the file that the code action was requested for.
     pub edits: Vec<Edit>,
+    /// The edits to other files, for code actions that change more than one file.
+    pub edits_in_other_files: Vec<(File, Vec<Edit>)>,
     pub preferred: bool,
 }
 
@@ -39,10 +44,18 @@ pub fn code_actions(
         actions.extend(import_quick_fix);
     }
 
+    // Make a function keyword-only and update its calls in every file.
+    if lint_id == LintId::of(&KEYWORD_ONLY_FUNCTION)
+        && let Some(fix) = keyword_only_fix_with_calls(db, file, diagnostic_range)
+    {
+        actions.push(fix);
+    }
+
     // Suggest just suppressing the lint (always a valid option, but never ideal)
     actions.push(QuickFix {
         title: format!("Ignore '{}' for this line", lint_id.name()),
         edits: suppress_single(db, file.python_file(db), lint_id, diagnostic_range).into_edits(),
+        edits_in_other_files: Vec::new(),
         preferred: false,
     });
 
@@ -63,6 +76,7 @@ fn unresolved_fixes(
             .map(|import| QuickFix {
                 title: import.label,
                 edits: vec![import.edit],
+                edits_in_other_files: Vec::new(),
                 preferred: true,
             }),
     )
