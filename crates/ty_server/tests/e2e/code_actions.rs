@@ -481,7 +481,9 @@ keyword-only-function = \"warn\"
     let code_action_id = server.send_request::<CodeActionRequest>(code_action_params);
     let code_actions = server.await_response::<CodeActionRequest>(&code_action_id);
 
-    insta::assert_json_snapshot!(code_actions);
+    // The workspace edit changes several files. Convert it to a JSON value, whose maps are
+    // sorted, so that the snapshot doesn't depend on hash map order.
+    insta::assert_json_snapshot!(serde_json::to_value(code_actions)?);
 
     Ok(())
 }
@@ -527,7 +529,9 @@ keyword-only-function = \"warn\"
     let code_action_id = server.send_request::<CodeActionRequest>(code_action_params);
     let code_actions = server.await_response::<CodeActionRequest>(&code_action_id);
 
-    insta::assert_json_snapshot!(code_actions);
+    // The workspace edit changes several files. Convert it to a JSON value, whose maps are
+    // sorted, so that the snapshot doesn't depend on hash map order.
+    insta::assert_json_snapshot!(serde_json::to_value(code_actions)?);
 
     Ok(())
 }

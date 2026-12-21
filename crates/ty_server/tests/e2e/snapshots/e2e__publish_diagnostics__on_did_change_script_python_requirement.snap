@@ -59,7 +59,7 @@ PublishDiagnosticsParams {
                 },
             ),
             source: Some(
-                "ty",
+                "ty-kwonly",
             ),
             message: String(
                 "Name `PythonFinalizationError` used when not defined\n\ninfo: `PythonFinalizationError` was added as a builtin in Python 3.13",

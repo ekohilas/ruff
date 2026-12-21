@@ -23,7 +23,7 @@ expression: code_actions
         "codeDescription": {
           "href": "https://ty.dev/rules#unused-ignore-comment"
         },
-        "source": "ty",
+        "source": "ty-kwonly",
         "message": "Unused `ty: ignore` directive\n\nhelp: Remove the unused suppression comment",
         "tags": [
           1
@@ -71,7 +71,7 @@ expression: code_actions
         "codeDescription": {
           "href": "https://ty.dev/rules#unused-ignore-comment"
         },
-        "source": "ty",
+        "source": "ty-kwonly",
         "message": "Unused `ty: ignore` directive\n\nhelp: Remove the unused suppression comment",
         "tags": [
           1

@@ -98,8 +98,11 @@ mod server;
 mod session;
 mod system;
 
-const SERVER_NAME: &str = "ty";
-pub(crate) const DIAGNOSTIC_NAME: &str = "ty";
+// The server has its own name, diagnostic source, and settings section, so that editors can run it
+// next to ty's language server without mixing up their diagnostics, code actions, or settings.
+const SERVER_NAME: &str = "ty-kwonly";
+pub(crate) const DIAGNOSTIC_NAME: &str = "ty-kwonly";
+pub(crate) const SETTINGS_SECTION: &str = "tyKwonly";
 
 /// A common result type used in most cases where a
 /// result type is needed.

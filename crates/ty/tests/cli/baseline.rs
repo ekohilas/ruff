@@ -365,7 +365,7 @@ fn update_baseline_requires_path() -> anyhow::Result<()> {
     ----- stdout -----
 
     ----- stderr -----
-    ty failed
+    ty-kwonly failed
       Cause: `--update-baseline` requires a baseline path from `--baseline` or configuration
     ");
     Ok(())
@@ -387,7 +387,7 @@ fn update_baseline_conflicts_with_fix() -> anyhow::Result<()> {
     ----- stderr -----
     error: the argument '--update-baseline' cannot be used with '--fix'
 
-    Usage: ty check --baseline <PATH> --update-baseline [PATH]...
+    Usage: ty-kwonly check --baseline <PATH> --update-baseline [PATH]...
 
     For more information, try '--help'.
     ");

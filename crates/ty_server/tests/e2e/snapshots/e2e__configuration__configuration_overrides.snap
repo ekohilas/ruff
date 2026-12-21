@@ -21,7 +21,7 @@ expression: diagnostics
       "codeDescription": {
         "href": "https://ty.dev/rules#unresolved-reference"
       },
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Name `a` used when not defined"
     }
   ],

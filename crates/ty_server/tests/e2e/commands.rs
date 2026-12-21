@@ -42,7 +42,11 @@ python-platform = \"linux\"
         .build()
         .wait_until_workspaces_are_initialized();
 
-    let response = execute_command(&mut server, "ty.printDebugInformation".to_string(), vec![]);
+    let response = execute_command(
+        &mut server,
+        "tyKwonly.printDebugInformation".to_string(),
+        vec![],
+    );
     let response = response.expect("expect server response");
 
     let response = response

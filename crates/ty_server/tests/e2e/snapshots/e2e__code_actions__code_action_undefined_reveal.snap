@@ -23,7 +23,7 @@ expression: code_actions
         "codeDescription": {
           "href": "https://ty.dev/rules#undefined-reveal"
         },
-        "source": "ty",
+        "source": "ty-kwonly",
         "message": "`reveal_type` used without importing it\n\ninfo: This is allowed for debugging convenience but will fail at runtime\nhelp: Import `reveal_type` from `typing`"
       }
     ],
@@ -68,7 +68,7 @@ expression: code_actions
         "codeDescription": {
           "href": "https://ty.dev/rules#undefined-reveal"
         },
-        "source": "ty",
+        "source": "ty-kwonly",
         "message": "`reveal_type` used without importing it\n\ninfo: This is allowed for debugging convenience but will fail at runtime\nhelp: Import `reveal_type` from `typing`"
       }
     ],

@@ -206,7 +206,7 @@ fn workspace_publishes_settings_diagnostics_without_pull_support() -> Result<()>
           },
           "severity": 2,
           "code": "unknown-rule",
-          "source": "ty",
+          "source": "ty-kwonly",
           "message": "Unknown rule `unknown-rule`. Did you mean `unknown-argument`?"
         }
       ]

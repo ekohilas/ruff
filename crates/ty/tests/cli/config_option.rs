@@ -126,7 +126,7 @@ fn cli_config_args_invalid_option() -> anyhow::Result<()> {
     unknown field `bad-option`, expected one of `baseline`, `project-manager`, `environment`, `src`, `rules`, `terminal`, `analysis`, `overrides`
 
 
-    Usage: ty <COMMAND>
+    Usage: ty-kwonly <COMMAND>
 
     For more information, try '--help'.
     ");
@@ -194,7 +194,7 @@ fn invalid_configuration_file() -> anyhow::Result<()> {
     ----- stdout -----
 
     ----- stderr -----
-    ty failed
+    ty-kwonly failed
       Cause: Error loading configuration file at <temp_dir>/ty.toml
       Cause: <temp_dir>/ty.toml is not a valid `ty.toml`
       Cause: TOML parse error at line 1, column 2

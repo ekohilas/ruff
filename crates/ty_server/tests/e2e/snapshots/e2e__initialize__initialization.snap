@@ -61,7 +61,7 @@ expression: initialization_result
     "selectionRangeProvider": true,
     "executeCommandProvider": {
       "commands": [
-        "ty.printDebugInformation"
+        "tyKwonly.printDebugInformation"
       ],
       "workDoneProgress": false
     },
@@ -101,7 +101,7 @@ expression: initialization_result
     "typeHierarchyProvider": true,
     "inlayHintProvider": {},
     "diagnosticProvider": {
-      "identifier": "ty",
+      "identifier": "ty-kwonly",
       "interFileDependencies": true,
       "workspaceDiagnostics": true,
       "workDoneProgress": true
@@ -134,7 +134,7 @@ expression: initialization_result
     }
   },
   "serverInfo": {
-    "name": "ty",
+    "name": "ty-kwonly",
     "version": "Unknown"
   }
 }

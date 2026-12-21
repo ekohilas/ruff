@@ -21,7 +21,7 @@ expression: diagnostics
       "codeDescription": {
         "href": "https://ty.dev/rules#invalid-implicit-return"
       },
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Function can implicitly return `None`, which is not assignable to return type `str`"
     }
   ],
@@ -39,7 +39,7 @@ expression: diagnostics
       },
       "severity": 1,
       "code": "invalid-syntax",
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Expected `,`, found identifier"
     },
     {
@@ -58,7 +58,7 @@ expression: diagnostics
       "codeDescription": {
         "href": "https://ty.dev/rules#unresolved-reference"
       },
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Name `word` used when not defined"
     },
     {
@@ -74,7 +74,7 @@ expression: diagnostics
       },
       "severity": 1,
       "code": "invalid-syntax",
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Expected `,`, found string"
     },
     {
@@ -93,7 +93,7 @@ expression: diagnostics
       "codeDescription": {
         "href": "https://ty.dev/rules#invalid-argument-type"
       },
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Argument to function `with_style` is incorrect: Expected `Style`, found `Literal[\", \"]`"
     },
     {
@@ -109,7 +109,7 @@ expression: diagnostics
       },
       "severity": 1,
       "code": "invalid-syntax",
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Expected `,`, found identifier"
     },
     {
@@ -128,7 +128,7 @@ expression: diagnostics
       "codeDescription": {
         "href": "https://ty.dev/rules#too-many-positional-arguments"
       },
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Too many positional arguments to function `with_style`: expected 3, got 6"
     },
     {
@@ -147,7 +147,7 @@ expression: diagnostics
       "codeDescription": {
         "href": "https://ty.dev/rules#unresolved-reference"
       },
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Name `underline` used when not defined"
     },
     {
@@ -163,7 +163,7 @@ expression: diagnostics
       },
       "severity": 1,
       "code": "invalid-syntax",
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "missing closing quote in string literal"
     },
     {
@@ -179,7 +179,7 @@ expression: diagnostics
       },
       "severity": 1,
       "code": "invalid-syntax",
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Expected `,`, found identifier"
     },
     {
@@ -195,7 +195,7 @@ expression: diagnostics
       },
       "severity": 1,
       "code": "invalid-syntax",
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "unexpected EOF while parsing"
     }
   ]

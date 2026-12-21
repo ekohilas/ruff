@@ -61,7 +61,7 @@ impl SupportedCommand {
     /// Returns the identifier of the command.
     const fn identifier(self) -> &'static str {
         match self {
-            SupportedCommand::Debug => "ty.printDebugInformation",
+            SupportedCommand::Debug => "tyKwonly.printDebugInformation",
         }
     }
 
@@ -76,7 +76,7 @@ impl FromStr for SupportedCommand {
 
     fn from_str(name: &str) -> anyhow::Result<Self, Self::Err> {
         Ok(match name {
-            "ty.printDebugInformation" => Self::Debug,
+            "tyKwonly.printDebugInformation" => Self::Debug,
             _ => return Err(anyhow::anyhow!("Invalid command `{name}`")),
         })
     }

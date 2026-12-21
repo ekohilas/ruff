@@ -23,7 +23,7 @@ expression: "[cell1_diagnostics, cell2_diagnostics, cell3_diagnostics]"
         "codeDescription": {
           "href": "https://ty.dev/rules#invalid-implicit-return"
         },
-        "source": "ty",
+        "source": "ty-kwonly",
         "message": "Function can implicitly return `None`, which is not assignable to return type `str`",
         "relatedInformation": []
       }
@@ -49,7 +49,7 @@ expression: "[cell1_diagnostics, cell2_diagnostics, cell3_diagnostics]"
         "codeDescription": {
           "href": "https://ty.dev/rules#invalid-argument-type"
         },
-        "source": "ty",
+        "source": "ty-kwonly",
         "message": "Argument to function `with_style` is incorrect: Expected `Style`, found `Literal[\"underlined\"]`",
         "relatedInformation": [
           {

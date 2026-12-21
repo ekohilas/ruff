@@ -39,7 +39,7 @@ PublishDiagnosticsParams {
             ),
             code_description: None,
             source: Some(
-                "ty",
+                "ty-kwonly",
             ),
             message: String(
                 "Unknown rule `unknown-rule`. Did you mean `unknown-argument`?",

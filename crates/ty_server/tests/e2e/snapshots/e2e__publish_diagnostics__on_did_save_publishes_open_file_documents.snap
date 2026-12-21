@@ -21,7 +21,7 @@ expression: diagnostics
       "codeDescription": {
         "href": "https://ty.dev/rules#type-assertion-failure"
       },
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Type `int` does not match asserted type `str`\n\ninfo: `str` and `int` are not equivalent types"
     }
   ],
@@ -43,7 +43,7 @@ expression: diagnostics
       "codeDescription": {
         "href": "https://ty.dev/rules#type-assertion-failure"
       },
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Type `int` does not match asserted type `str`\n\ninfo: `str` and `int` are not equivalent types"
     }
   ]

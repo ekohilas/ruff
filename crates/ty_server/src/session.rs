@@ -944,7 +944,7 @@ impl Session {
             .iter()
             .map(|uri| lsp_types::ConfigurationItem {
                 scope_uri: Some(uri.clone()),
-                section: Some("ty".to_string()),
+                section: Some(crate::SETTINGS_SECTION.to_string()),
             })
             .collect();
 

@@ -17,7 +17,7 @@ expression: diagnostics
         }
       },
       "severity": 4,
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Code is unreachable\nThis may depend on your current environment and settings",
       "tags": [
         1

@@ -20,7 +20,7 @@ expression: diagnostics
       "codeDescription": {
         "href": "https://ty.dev/rules#invalid-assignment"
       },
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Object of type `Literal[1]` is not assignable to `str`"
     }
   ],
@@ -37,7 +37,7 @@ expression: diagnostics
         }
       },
       "severity": 4,
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "`unused` is unused",
       "tags": [
         1

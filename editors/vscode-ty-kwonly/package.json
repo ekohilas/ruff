@@ -1,0 +1,133 @@
+{
+  "name": "ty-kwonly",
+  "displayName": "ty-kwonly: keyword-only functions",
+  "description": "Warns about Python functions that accept positional arguments, and fixes their definitions and calls across files.",
+  "version": "0.0.1",
+  "private": true,
+  "publisher": "ty-kwonly",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Linters",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "python",
+    "keyword-only",
+    "lint"
+  ],
+  "activationEvents": [
+    "onLanguage:python",
+    "workspaceContains:**/*.py"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "ty-kwonly",
+      "properties": {
+        "tyKwonly.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run the ty-kwonly language server."
+        },
+        "tyKwonly.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "Path to the `ty-kwonly` executable. When empty, the extension uses `ty-kwonly` from the `PATH`."
+        },
+        "tyKwonly.diagnosticMode": {
+          "type": "string",
+          "enum": [
+            "openFilesOnly",
+            "workspace"
+          ],
+          "enumDescriptions": [
+            "Report diagnostics for open files only.",
+            "Report diagnostics for every file in the workspace."
+          ],
+          "default": "openFilesOnly",
+          "scope": "window",
+          "description": "Which files to report diagnostics for. Calls in closed files are still found by the \"update all calls\" code action."
+        },
+        "tyKwonly.configuration": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "default": null,
+          "scope": "resource",
+          "markdownDescription": "Inline configuration, using the same schema as a `ty.toml` file. For example, `{\"rules\": {\"keyword-only-function\": \"error\"}}`."
+        },
+        "tyKwonly.configurationFile": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "scope": "resource",
+          "description": "Path to a `ty.toml` file to use instead of the project's configuration."
+        },
+        "tyKwonly.logLevel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "error",
+            "warn",
+            "info",
+            "debug",
+            "trace",
+            null
+          ],
+          "default": null,
+          "scope": "window",
+          "description": "The log level of the language server."
+        },
+        "tyKwonly.logFile": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "scope": "window",
+          "description": "Path to a file to write the language server's logs to. Defaults to the output channel."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "tyKwonly.restart",
+        "title": "Restart server",
+        "category": "ty-kwonly"
+      },
+      {
+        "command": "tyKwonly.fixCalls",
+        "title": "Pass arguments by keyword in all calls (safe fixes)",
+        "category": "ty-kwonly"
+      },
+      {
+        "command": "tyKwonly.fixAll",
+        "title": "Make all functions keyword-only and update their calls (unsafe fixes)",
+        "category": "ty-kwonly"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --no-dependencies --allow-missing-repository"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.82.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.6.0"
+  }
+}

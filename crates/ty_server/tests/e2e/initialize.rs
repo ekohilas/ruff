@@ -185,7 +185,7 @@ fn workspace_diagnostic_registration_without_configuration() -> Result<()> {
       "method": "textDocument/diagnostic",
       "registerOptions": {
         "documentSelector": null,
-        "identifier": "ty",
+        "identifier": "ty-kwonly",
         "interFileDependencies": true,
         "workDoneProgress": true,
         "workspaceDiagnostics": true
@@ -228,7 +228,7 @@ fn open_files_diagnostic_registration_without_configuration() -> Result<()> {
       "method": "textDocument/diagnostic",
       "registerOptions": {
         "documentSelector": null,
-        "identifier": "ty",
+        "identifier": "ty-kwonly",
         "interFileDependencies": true,
         "workDoneProgress": false,
         "workspaceDiagnostics": false
@@ -267,7 +267,7 @@ fn workspace_diagnostic_registration_via_initialization() -> Result<()> {
       "method": "textDocument/diagnostic",
       "registerOptions": {
         "documentSelector": null,
-        "identifier": "ty",
+        "identifier": "ty-kwonly",
         "interFileDependencies": true,
         "workDoneProgress": true,
         "workspaceDiagnostics": true
@@ -306,7 +306,7 @@ fn open_files_diagnostic_registration_via_initialization() -> Result<()> {
       "method": "textDocument/diagnostic",
       "registerOptions": {
         "documentSelector": null,
-        "identifier": "ty",
+        "identifier": "ty-kwonly",
         "interFileDependencies": true,
         "workDoneProgress": false,
         "workspaceDiagnostics": false
@@ -345,7 +345,7 @@ fn workspace_diagnostic_registration() -> Result<()> {
       "method": "textDocument/diagnostic",
       "registerOptions": {
         "documentSelector": null,
-        "identifier": "ty",
+        "identifier": "ty-kwonly",
         "interFileDependencies": true,
         "workDoneProgress": true,
         "workspaceDiagnostics": true
@@ -384,7 +384,7 @@ fn open_files_diagnostic_registration() -> Result<()> {
       "method": "textDocument/diagnostic",
       "registerOptions": {
         "documentSelector": null,
-        "identifier": "ty",
+        "identifier": "ty-kwonly",
         "interFileDependencies": true,
         "workDoneProgress": false,
         "workspaceDiagnostics": false
@@ -579,7 +579,7 @@ fn register_multiple_capabilities() -> Result<()> {
         "method": "textDocument/diagnostic",
         "registerOptions": {
           "documentSelector": null,
-          "identifier": "ty",
+          "identifier": "ty-kwonly",
           "interFileDependencies": true,
           "workDoneProgress": true,
           "workspaceDiagnostics": true

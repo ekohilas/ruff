@@ -21,7 +21,11 @@ const STYLES: Styles = Styles::styled()
     .placeholder(AnsiColor::Cyan.on_default());
 
 #[derive(Debug, Parser)]
-#[command(author, name = "ty", about = "An extremely fast Python type checker.")]
+#[command(
+    author,
+    name = "ty-kwonly",
+    about = "Reports Python functions that accept positional arguments, and calls that pass them."
+)]
 #[command(long_version = crate::version::version())]
 #[command(styles = STYLES)]
 pub struct Cli {

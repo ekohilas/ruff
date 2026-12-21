@@ -39,7 +39,7 @@ PublishDiagnosticsParams {
             ),
             code_description: None,
             source: Some(
-                "ty",
+                "ty-kwonly",
             ),
             message: String(
                 "string values must be quoted, expected literal string",

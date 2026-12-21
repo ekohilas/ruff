@@ -66,7 +66,7 @@ WorkspaceDiagnosticReport {
                                 },
                             ),
                             source: Some(
-                                "ty",
+                                "ty-kwonly",
                             ),
                             message: String(
                                 "Return type does not match returned value: expected `str`, found `Literal[42]`",

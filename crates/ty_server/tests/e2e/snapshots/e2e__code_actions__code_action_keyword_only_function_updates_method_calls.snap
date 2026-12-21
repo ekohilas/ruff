@@ -1,288 +1,288 @@
 ---
 source: crates/ty_server/tests/e2e/code_actions.rs
-expression: code_actions
+expression: "serde_json::to_value(code_actions)?"
 ---
 [
   {
-    "title": "Make the parameters keyword-only",
-    "kind": "quickfix",
     "diagnostics": [
       {
+        "code": "keyword-only-function",
+        "message": "Function `C.__init__` accepts positional arguments for parameter `a`\n\nhelp: Make the parameters keyword-only",
         "range": {
-          "start": {
-            "line": 1,
-            "character": 8
-          },
           "end": {
-            "line": 1,
-            "character": 16
+            "character": 16,
+            "line": 1
+          },
+          "start": {
+            "character": 8,
+            "line": 1
           }
         },
         "severity": 2,
-        "code": "keyword-only-function",
-        "source": "ty",
-        "message": "Function `C.__init__` accepts positional arguments for parameter `a`\n\nhelp: Make the parameters keyword-only"
+        "source": "ty-kwonly"
       }
     ],
-    "isPreferred": false,
     "edit": {
       "changes": {
         "file://<temp_dir>/src/lib.py": [
           {
+            "newText": "*, ",
             "range": {
-              "start": {
-                "line": 1,
-                "character": 23
-              },
               "end": {
-                "line": 1,
-                "character": 23
+                "character": 23,
+                "line": 1
+              },
+              "start": {
+                "character": 23,
+                "line": 1
               }
-            },
-            "newText": "*, "
+            }
           }
         ]
       }
-    }
+    },
+    "isPreferred": false,
+    "kind": "quickfix",
+    "title": "Make the parameters keyword-only"
   },
   {
-    "title": "Make the parameters keyword-only and update all calls",
-    "kind": "quickfix",
     "diagnostics": [
       {
+        "code": "keyword-only-function",
+        "message": "Function `C.__init__` accepts positional arguments for parameter `a`\n\nhelp: Make the parameters keyword-only",
         "range": {
-          "start": {
-            "line": 1,
-            "character": 8
-          },
           "end": {
-            "line": 1,
-            "character": 16
+            "character": 16,
+            "line": 1
+          },
+          "start": {
+            "character": 8,
+            "line": 1
           }
         },
         "severity": 2,
-        "code": "keyword-only-function",
-        "source": "ty",
-        "message": "Function `C.__init__` accepts positional arguments for parameter `a`\n\nhelp: Make the parameters keyword-only"
+        "source": "ty-kwonly"
       }
     ],
-    "isPreferred": true,
     "edit": {
       "changes": {
         "file://<temp_dir>/src/lib.py": [
           {
+            "newText": "*, ",
             "range": {
-              "start": {
-                "line": 1,
-                "character": 23
-              },
               "end": {
-                "line": 1,
-                "character": 23
+                "character": 23,
+                "line": 1
+              },
+              "start": {
+                "character": 23,
+                "line": 1
               }
-            },
-            "newText": "*, "
+            }
           }
         ],
         "file://<temp_dir>/src/main.py": [
           {
+            "newText": "a=",
             "range": {
-              "start": {
-                "line": 2,
-                "character": 6
-              },
               "end": {
-                "line": 2,
-                "character": 6
+                "character": 6,
+                "line": 2
+              },
+              "start": {
+                "character": 6,
+                "line": 2
               }
-            },
-            "newText": "a="
+            }
           }
         ]
       }
-    }
-  },
-  {
-    "title": "Ignore 'keyword-only-function' for this line",
-    "kind": "quickfix",
-    "diagnostics": [
-      {
-        "range": {
-          "start": {
-            "line": 1,
-            "character": 8
-          },
-          "end": {
-            "line": 1,
-            "character": 16
-          }
-        },
-        "severity": 2,
-        "code": "keyword-only-function",
-        "source": "ty",
-        "message": "Function `C.__init__` accepts positional arguments for parameter `a`\n\nhelp: Make the parameters keyword-only"
-      }
-    ],
-    "isPreferred": false,
-    "edit": {
-      "changes": {
-        "file://<temp_dir>/src/lib.py": [
-          {
-            "range": {
-              "start": {
-                "line": 1,
-                "character": 30
-              },
-              "end": {
-                "line": 1,
-                "character": 30
-              }
-            },
-            "newText": "  # ty: ignore[keyword-only-function]"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "title": "Make the parameters keyword-only",
-    "kind": "quickfix",
-    "diagnostics": [
-      {
-        "range": {
-          "start": {
-            "line": 3,
-            "character": 8
-          },
-          "end": {
-            "line": 3,
-            "character": 14
-          }
-        },
-        "severity": 2,
-        "code": "keyword-only-function",
-        "source": "ty",
-        "message": "Function `C.method` accepts positional arguments for parameter `b`\n\nhelp: Make the parameters keyword-only"
-      }
-    ],
-    "isPreferred": false,
-    "edit": {
-      "changes": {
-        "file://<temp_dir>/src/lib.py": [
-          {
-            "range": {
-              "start": {
-                "line": 3,
-                "character": 21
-              },
-              "end": {
-                "line": 3,
-                "character": 21
-              }
-            },
-            "newText": "*, "
-          }
-        ]
-      }
-    }
-  },
-  {
-    "title": "Make the parameters keyword-only and update all calls",
-    "kind": "quickfix",
-    "diagnostics": [
-      {
-        "range": {
-          "start": {
-            "line": 3,
-            "character": 8
-          },
-          "end": {
-            "line": 3,
-            "character": 14
-          }
-        },
-        "severity": 2,
-        "code": "keyword-only-function",
-        "source": "ty",
-        "message": "Function `C.method` accepts positional arguments for parameter `b`\n\nhelp: Make the parameters keyword-only"
-      }
-    ],
+    },
     "isPreferred": true,
+    "kind": "quickfix",
+    "title": "Make the parameters keyword-only and update all calls"
+  },
+  {
+    "diagnostics": [
+      {
+        "code": "keyword-only-function",
+        "message": "Function `C.__init__` accepts positional arguments for parameter `a`\n\nhelp: Make the parameters keyword-only",
+        "range": {
+          "end": {
+            "character": 16,
+            "line": 1
+          },
+          "start": {
+            "character": 8,
+            "line": 1
+          }
+        },
+        "severity": 2,
+        "source": "ty-kwonly"
+      }
+    ],
     "edit": {
       "changes": {
-        "file://<temp_dir>/src/main.py": [
+        "file://<temp_dir>/src/lib.py": [
           {
+            "newText": "  # ty: ignore[keyword-only-function]",
             "range": {
-              "start": {
-                "line": 3,
-                "character": 9
-              },
               "end": {
-                "line": 3,
-                "character": 9
+                "character": 30,
+                "line": 1
+              },
+              "start": {
+                "character": 30,
+                "line": 1
               }
-            },
-            "newText": "b="
+            }
+          }
+        ]
+      }
+    },
+    "isPreferred": false,
+    "kind": "quickfix",
+    "title": "Ignore 'keyword-only-function' for this line"
+  },
+  {
+    "diagnostics": [
+      {
+        "code": "keyword-only-function",
+        "message": "Function `C.method` accepts positional arguments for parameter `b`\n\nhelp: Make the parameters keyword-only",
+        "range": {
+          "end": {
+            "character": 14,
+            "line": 3
+          },
+          "start": {
+            "character": 8,
+            "line": 3
+          }
+        },
+        "severity": 2,
+        "source": "ty-kwonly"
+      }
+    ],
+    "edit": {
+      "changes": {
+        "file://<temp_dir>/src/lib.py": [
+          {
+            "newText": "*, ",
+            "range": {
+              "end": {
+                "character": 21,
+                "line": 3
+              },
+              "start": {
+                "character": 21,
+                "line": 3
+              }
+            }
+          }
+        ]
+      }
+    },
+    "isPreferred": false,
+    "kind": "quickfix",
+    "title": "Make the parameters keyword-only"
+  },
+  {
+    "diagnostics": [
+      {
+        "code": "keyword-only-function",
+        "message": "Function `C.method` accepts positional arguments for parameter `b`\n\nhelp: Make the parameters keyword-only",
+        "range": {
+          "end": {
+            "character": 14,
+            "line": 3
+          },
+          "start": {
+            "character": 8,
+            "line": 3
+          }
+        },
+        "severity": 2,
+        "source": "ty-kwonly"
+      }
+    ],
+    "edit": {
+      "changes": {
+        "file://<temp_dir>/src/lib.py": [
+          {
+            "newText": "*, ",
+            "range": {
+              "end": {
+                "character": 21,
+                "line": 3
+              },
+              "start": {
+                "character": 21,
+                "line": 3
+              }
+            }
           }
         ],
-        "file://<temp_dir>/src/lib.py": [
+        "file://<temp_dir>/src/main.py": [
           {
+            "newText": "b=",
             "range": {
-              "start": {
-                "line": 3,
-                "character": 21
-              },
               "end": {
-                "line": 3,
-                "character": 21
+                "character": 9,
+                "line": 3
+              },
+              "start": {
+                "character": 9,
+                "line": 3
               }
-            },
-            "newText": "*, "
+            }
           }
         ]
       }
-    }
+    },
+    "isPreferred": true,
+    "kind": "quickfix",
+    "title": "Make the parameters keyword-only and update all calls"
   },
   {
-    "title": "Ignore 'keyword-only-function' for this line",
-    "kind": "quickfix",
     "diagnostics": [
       {
+        "code": "keyword-only-function",
+        "message": "Function `C.method` accepts positional arguments for parameter `b`\n\nhelp: Make the parameters keyword-only",
         "range": {
-          "start": {
-            "line": 3,
-            "character": 8
-          },
           "end": {
-            "line": 3,
-            "character": 14
+            "character": 14,
+            "line": 3
+          },
+          "start": {
+            "character": 8,
+            "line": 3
           }
         },
         "severity": 2,
-        "code": "keyword-only-function",
-        "source": "ty",
-        "message": "Function `C.method` accepts positional arguments for parameter `b`\n\nhelp: Make the parameters keyword-only"
+        "source": "ty-kwonly"
       }
     ],
-    "isPreferred": false,
     "edit": {
       "changes": {
         "file://<temp_dir>/src/lib.py": [
           {
+            "newText": "  # ty: ignore[keyword-only-function]",
             "range": {
-              "start": {
-                "line": 3,
-                "character": 28
-              },
               "end": {
-                "line": 3,
-                "character": 28
+                "character": 28,
+                "line": 3
+              },
+              "start": {
+                "character": 28,
+                "line": 3
               }
-            },
-            "newText": "  # ty: ignore[keyword-only-function]"
+            }
           }
         ]
       }
-    }
+    },
+    "isPreferred": false,
+    "kind": "quickfix",
+    "title": "Ignore 'keyword-only-function' for this line"
   }
 ]

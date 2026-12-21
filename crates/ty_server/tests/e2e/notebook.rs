@@ -187,7 +187,7 @@ fn publish_unreachable_code_across_cells() -> anyhow::Result<()> {
             }
           },
           "severity": 4,
-          "source": "ty",
+          "source": "ty-kwonly",
           "message": "Code is always unreachable",
           "tags": [
             1
@@ -208,7 +208,7 @@ fn publish_unreachable_code_across_cells() -> anyhow::Result<()> {
             }
           },
           "severity": 4,
-          "source": "ty",
+          "source": "ty-kwonly",
           "message": "Code is always unreachable",
           "tags": [
             1
@@ -419,7 +419,7 @@ fn swap_cells() -> anyhow::Result<()> {
           "codeDescription": {
             "href": "https://ty.dev/rules#unresolved-reference"
           },
-          "source": "ty",
+          "source": "ty-kwonly",
           "message": "Name `a` used when not defined"
         }
       ],

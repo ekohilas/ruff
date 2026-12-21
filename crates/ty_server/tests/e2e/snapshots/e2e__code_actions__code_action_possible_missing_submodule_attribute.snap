@@ -23,7 +23,7 @@ expression: code_actions
         "codeDescription": {
           "href": "https://ty.dev/rules#possibly-missing-submodule"
         },
-        "source": "ty",
+        "source": "ty-kwonly",
         "message": "Submodule `parser` might not have been imported\n\nhelp: Consider explicitly importing `html.parser`"
       }
     ],

@@ -21,7 +21,7 @@ expression: diagnostics
             }
           },
           "severity": 4,
-          "source": "ty",
+          "source": "ty-kwonly",
           "message": "Code is always unreachable",
           "tags": [
             1

@@ -23,7 +23,7 @@ expression: code_actions
         "codeDescription": {
           "href": "https://ty.dev/rules#unresolved-reference"
         },
-        "source": "ty",
+        "source": "ty-kwonly",
         "message": "Name `deprecated` used when not defined"
       }
     ],
@@ -68,7 +68,7 @@ expression: code_actions
         "codeDescription": {
           "href": "https://ty.dev/rules#unresolved-reference"
         },
-        "source": "ty",
+        "source": "ty-kwonly",
         "message": "Name `deprecated` used when not defined"
       }
     ],
@@ -113,7 +113,7 @@ expression: code_actions
         "codeDescription": {
           "href": "https://ty.dev/rules#unresolved-reference"
         },
-        "source": "ty",
+        "source": "ty-kwonly",
         "message": "Name `deprecated` used when not defined"
       }
     ],

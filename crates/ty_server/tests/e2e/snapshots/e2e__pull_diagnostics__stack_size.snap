@@ -18,7 +18,7 @@ expression: diagnostics
       },
       "severity": 3,
       "code": "revealed-type",
-      "source": "ty",
+      "source": "ty-kwonly",
       "message": "Revealed type: `Literal[2000]`"
     }
   ],

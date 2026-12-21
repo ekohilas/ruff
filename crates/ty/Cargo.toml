@@ -21,6 +21,12 @@ ignored = ["ruff_python_parser"]
 [lib]
 doctest = false
 
+# This fork of ty only reports the `keyword-only-function` rule. Its binary has its own name so that
+# it can be installed next to ty.
+[[bin]]
+name = "ty-kwonly"
+path = "src/main.rs"
+
 [dependencies]
 ruff_command_line = { workspace = true }
 ruff_db = { workspace = true, features = ["os", "cache", "junit"] }

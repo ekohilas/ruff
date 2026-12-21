@@ -21,7 +21,7 @@ expression: diagnostics
             }
           },
           "severity": 4,
-          "source": "ty",
+          "source": "ty-kwonly",
           "message": "`x` is unused",
           "tags": [
             1
